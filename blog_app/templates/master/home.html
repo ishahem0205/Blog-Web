@@ -1,0 +1,200 @@
+{% extends "master/base.html" %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Articles</title>
+
+    <style>
+        /* Colorful Animated Background */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .blog-section {
+            padding: 40px 20px;
+        }
+
+        .top-nav {
+            width: 90%;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .add-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: 0.3s;
+        }
+
+        .add-btn:hover {
+            background: white;
+            color: #e73c7e;
+        }
+
+        /* Grid Container */
+        .container {
+            width: 90%;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        /* Modern Glass Card */
+        .blog-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+        }
+
+        .card-img-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .blog-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .blog-content {
+            padding: 25px;
+            flex-grow: 1;
+        }
+
+        .category-badge {
+            background: #3b82f6;
+            color: white;
+            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .blog-content h3 {
+            margin: 15px 0 10px;
+            font-size: 22px;
+            color: #1f2937;
+        }
+
+        .blog-content p {
+            font-size: 15px;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .author-name {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-top: 10px;
+            display: block;
+        }
+
+        /* Buttons */
+        .footer-actions {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #f3f4f6;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .read-link {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .edit-link { color: #059669; text-decoration: none; font-size: 14px; }
+        .delete-link { color: #dc2626; text-decoration: none; font-size: 14px; }
+
+        .read-link:hover, .edit-link:hover, .delete-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="blog-section">
+        <div class="top-nav">
+            {% if user.role == "Author" %}
+            <a href="{% url 'addpost' %}" class="add-btn">+ Create New Article</a>
+            {% endif %}
+        </div>
+
+        <div class="container">
+            {% for i in data %}
+            <div class="blog-card">
+                <div class="card-img-container">
+                    {% if i.image %}
+                    <img src="{{ i.image.url }}" alt="{{ i.title }}">
+                    {% endif %}
+                </div>
+                
+                <div class="blog-content">
+                    <span class="category-badge">{{ i.category }}</span>
+                    <h3>{{ i.title }}</h3>
+                    <p>{{ i.description|truncatewords:20 }}</p>
+                    <small class="author-name">By {{ i.author }}</small>
+
+                    <div class="footer-actions">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'post' i.id %}" class="read-link">Read Article →</a>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="read-link">Login to Read</a>
+                        {% endif %}
+
+                        {% if i.author == request.user %}
+                        <a href="{% url 'editpost' i.id %}" class="edit-link">Edit</a>
+                        <a href="{% url 'deletepost' i.id %}" class="delete-link">Delete</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p style="color: white; text-align: center; grid-column: 1/-1;">No articles published yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+</body>
+</html>
+{% endblock body %}

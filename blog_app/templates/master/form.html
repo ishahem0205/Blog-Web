@@ -1,0 +1,76 @@
+{% extends 'master/base.html' %}
+
+
+{% block body %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Form</title>
+
+<style>
+{% comment %} body{
+    font-family: Arial, sans-serif;
+    background:#f2f2f2;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+} {% endcomment %}
+
+.form-box{
+    background:white;
+    padding:30px;
+    border-radius:8px;
+    width:300px;
+    box-shadow:0 0 8px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:4px;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:#333;
+    color:white;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#555;
+}
+</style>
+
+</head>
+<body>
+
+<div class="form-box">
+<h2>Form</h2>
+
+<form method="POST" enctype="multipart/form-data">
+   {% csrf_token %}
+   {{form_data.as_p}}
+    <button type="submit">Submit</button>
+</form>
+
+</div>
+
+</body>
+</html>
+    
+{% endblock body %}
+    
